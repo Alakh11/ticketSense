@@ -1,9 +1,12 @@
 import time
+
 from helpers import print_table
 from kartly_backend import ORDERS, TODAY
 from llm_client import CACHE, LARGE, SMALL, _groq_key
+from phase6_api import make_app
 
 START_TIME = time.time()
+app = make_app()
 
 
 def verify_part0(load_hf=False):
