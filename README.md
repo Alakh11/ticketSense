@@ -13,7 +13,7 @@ An LLM-powered order-desk triage, resolution, verification, and FastAPI service 
 - `phase4_agent.py` — **Phase 4 (Tasks 6–7):** 6 DB tools (`TOOLS`), `AGENT_RULES`, `AgentResult`, and bounded JSON ReAct loop (`max_steps=6`).
 - `phase5_verify_scale.py` — **Phase 5 (Tasks 8–10):** Fact & policy gate (`verify`, `gate`, `guarded_agent`), 32-ticket `AGENT_SET` evaluation, async `classify_batch` (`Semaphore(3)`, 30s timeout, `retry-after` backoff), and `SMALL` vs `LARGE` `TEST` comparison.
 - `phase6_api.py` / `main.py` — **Phase 6 (Tasks 11–12):** FastAPI app (`GET /healthz`, `POST /tickets`) and 5 automated tests.
-- `TicketsenseCapstone01.ipynb` — Complete notebook with Tasks 1–12 synced for Jupyter/Colab runs.
+- `TicketsenseCapstone.ipynb` — Complete notebook with all live outputs and written analyses (`W1`, `W2`, summary).
 
 ## Local Setup & Run
 ```bash
