@@ -357,3 +357,30 @@ async def compare_models_on_test(test_rows, winner_version: str, prompts: dict[s
     )
     print(f"\nCHOSEN_MODEL = {chosen_model}")
     return test_results, chosen_model
+
+
+if __name__ == "__main__":
+    from dataset import load_datasets
+    from llm_client import flaky_allm, reset_flaky
+    from phase2_data import build_splits
+    from phase3_classifier import make_prompts, pick_winner, run_eval
+
+    all_rows, _, agent_set, reserved = load_datasets()
+    DEV, TEST, POOL = build_splits(all_rows, reserved, seed=42)
+    PROMPTS = make_prompts(POOL)
+
+    # Pick WINNER from DEV (cached once Task 5 has run)
+    dev_results = {v: run_eval(DEV, v, SMALL, PROMPTS) for v in PROMPTS}
+    WINNER = pick_winner(dev_results)
+    print(f"Using WINNER = {WINNER}")
+
+    print("\n=== Task 8b: 32-ticket AGENT_SET evaluation on LARGE ===")
+    AGENT_REPORT = evaluate_agent(agent_set, model=AGENT_MODEL)
+
+    print("\n=== Task 9: flaky_allm async demo on DEV[:2] ===")
+    reset_flaky()
+    flaky_demo = asyncio.run(classify_batch(DEV[:2], WINNER, SMALL, PROMPTS, call=flaky_allm))
+    print("flaky_allm results:", [(r["ticket_id"], r["intent"], r["attempts"]) for r in flaky_demo])
+
+    print("\n=== Task 10: SMALL vs LARGE on TEST (one-shot) ===")
+    TEST_RESULTS, CHOSEN_MODEL = asyncio.run(compare_models_on_test(TEST, WINNER, PROMPTS))
