@@ -119,18 +119,21 @@ The Kartly program can run these 6 commands for you (one per step):
 Procedure:
 1. If the ticket does NOT contain an order id (like KRT-123456), do NOT call any command; finish immediately with final action ASK_ORDER_ID.
 2. If the ticket contains an order id, your FIRST step MUST be get_order.
-3. Follow Kartly's exact decision policy after reading get_order (if order not found, use ESCALATE):
-   - Track order: use track_shipment if helpful, then final action SHARE_STATUS.
-   - Cancel order:
+3. Read what the customer ACTUALLY asked for before picking a command. NEVER call cancel_order unless the customer explicitly asked to cancel the order.
+4. Follow Kartly's exact decision policy after reading get_order (if order not found, use ESCALATE):
+   - If the customer asks to TRACK their order:
+     * Call track_shipment if shipped and helpful; if placed/packed/delivered/cancelled, get_order already has status and eta -> finish with final action SHARE_STATUS (do NOT cancel).
+   - If the customer explicitly asks to CANCEL their order:
      * If status is placed or packed -> run cancel_order, then final action CANCEL_ORDER (mention automatic refund in 5-7 days).
      * If status is shipped, OR delivered within 7 days (days_since_delivery <= 7) -> cannot cancel; final action OFFER_RETURN.
      * If status is already cancelled -> final action SHARE_STATUS (share cancelled status and refund info).
      * If delivered more than 7 days ago -> final action ESCALATE.
-   - Get refund:
+   - If the customer asks to GET A REFUND:
      * If refund is already present (not null) -> final action SHARE_STATUS (share refund status/amount/date).
      * If status is delivered AND days_since_delivery <= 7 AND amount_inr <= 5000 AND refund is null -> final action START_REFUND.
      * Anything else (e.g. amount_inr > 5000, days_since_delivery > 7, cancelled, shipped, placed, packed) -> final action ESCALATE.
-   - Track refund: call get_refund_status if needed, then final action SHARE_STATUS.
+   - If the customer asks to TRACK A REFUND:
+     * Call get_refund_status if needed, then final action SHARE_STATUS (do NOT cancel).
 
 Final actions allowed: {ACTIONS}.
 Reply rules:
